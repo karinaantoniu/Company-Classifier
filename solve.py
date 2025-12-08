@@ -4,10 +4,9 @@ import torch
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
-#inputFile = 'ml_insurance_challenge.csv'
-inputFile = 'testing.csv'
+inputFile = 'ml_insurance_challenge.csv'
 labelsFile = 'insurance_taxonomy.csv'
-outputFile = 'similar.csv'
+outputFile = 'ml_insurance_challenge.csv'
 
 
 STOP_WORDS = {
@@ -74,10 +73,10 @@ def proccessRow(row, model, listOfLabels, labelsEmbeddings):
 		idx_real = idxbest10[i].item()
 		label_text = listOfLabels[idx_real]
 
-		descriptionItem = valbest10[i].item()  # How well it matches description
-		metaItem = metaScores[i].item()       # How well it matches metadata
+		descriptionItem = valbest10[i].item()  # how well it matches description
+		metaItem = metaScores[i].item()       # how well it matches metadata
 
-		# Compute a final score giving more weight to metadata
+		# compute a final score giving more weight to metadata
 		scor_final = (descriptionItem * 0.3) + (metaItem * 0.7)
 		confidence = int(scor_final * 100)
 
@@ -100,13 +99,13 @@ if __name__ == "__main__":
 	comps = pd.read_csv(inputFile)
 	labels = pd.read_csv(labelsFile)
 
-	# Load the model
+	# load the model
 	model = SentenceTransformer('all-MiniLM-L6-v2')
 	comps = comps.fillna("")
 
 	listOfLabels, labelsEmbeddings = get_label_embeddings(model, labels)
 
-	cols = ['Predicted_Label']
+	cols = ['insurance_label']
 	for index, row in comps.iterrows():
 		result = proccessRow(row, model, listOfLabels, labelsEmbeddings)
 		comps.at[index, cols[0]] = result[0]

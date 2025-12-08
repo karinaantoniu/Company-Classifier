@@ -2,7 +2,6 @@ import pandas as pd
 import random
 import re
 
-# Comprehensive dictionary of synonyms to ensure ~30% coverage
 synonyms = {
     "company": ["firm", "business", "enterprise", "organization", "corporation", "establishment"],
     "located": ["situated", "based", "positioned", "found", "stationed"],
@@ -213,10 +212,6 @@ synonyms = {
 }
 
 def match_case(word, replacement):
-    """
-    Matches the case of the replacement word to the original word.
-    Handles Title Case, UPPER CASE, and lower case.
-    """
     if word.isupper():
         return replacement.upper()
     elif word.istitle():
@@ -225,32 +220,22 @@ def match_case(word, replacement):
         return replacement.lower()
 
 def rephrase_sentence(text, target_percent=0.3):
-    """
-    Rephrases a text string by replacing ~target_percent of words with synonyms.
-    """
-    if not isinstance(text, str):
-        return text
-
     words = text.split()
     total_words = len(words)
     target_changes = int(total_words * target_percent)
 
-    # Identify indices of words that have synonyms in our dictionary
+    # find idx of words that have synonyms in my list
     replaceable_indices = []
     for i, word in enumerate(words):
-        # Remove punctuation for dictionary lookup
+        # remove punctuation
         clean_word = re.sub(r'[^\w\s]', '', word).lower()
         if clean_word in synonyms:
             replaceable_indices.append((i, clean_word))
 
-    # Randomly select which words to replace
-    # We try to reach target_changes, but we can't replace more than we have matches for
+    # random selection of words to be replaced and words that will replace
     num_to_replace = min(target_changes, len(replaceable_indices))
-
-    # Randomly sample from available replaceable indices
     to_replace = random.sample(replaceable_indices, num_to_replace)
 
-    # Create a dict for quick lookup of index -> replacement
     replacements = {}
     for idx, clean_word in to_replace:
         syn_list = synonyms[clean_word]
@@ -258,10 +243,8 @@ def rephrase_sentence(text, target_percent=0.3):
 
         original_word = words[idx]
 
-        # Preserve original word's punctuation and case
         prefix = ""
         suffix = ""
-        # Split word into prefix (punctuation), core (text), suffix (punctuation)
         match = re.match(r'^([^\w]*)(.*?)([^\w]*)$', original_word)
         if match:
             prefix, core, suffix = match.groups()
@@ -270,7 +253,7 @@ def rephrase_sentence(text, target_percent=0.3):
         else:
             replacements[idx] = match_case(original_word, replacement_word)
 
-    # Reconstruct the text
+    # reconstruct the text
     new_words = []
     for i in range(total_words):
         if i in replacements:
@@ -280,17 +263,9 @@ def rephrase_sentence(text, target_percent=0.3):
 
     return " ".join(new_words)
 
-# Main Execution Block
 if __name__ == "__main__":
-	# Load the CSV file
-	print("Loading testing.csv...")
 	df = pd.read_csv('testing.csv')
-
-	# Apply the rephrasing function to the 'description' column
-	print("Rephrasing descriptions...")
 	df['description'] = df['description'].apply(lambda x: rephrase_sentence(x, 0.3))
 
-	# Save the result
 	output_filename = 'similar.csv'
 	df.to_csv(output_filename, index=False)
-	print(f"Success! Saved rephrased data to {output_filename}")
